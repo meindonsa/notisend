@@ -6,7 +6,6 @@ Content-Type: application/json
   "app": "facturly",
   "to": "{{test_email}}",
   "subject": "Votre code de connexion",
-  "templateType": "otp",
   "text": "Voici votre code à usage unique :",
   "value": "241242"
 }

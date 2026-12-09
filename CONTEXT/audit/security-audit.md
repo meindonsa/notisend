@@ -26,6 +26,13 @@ Points restant ouverts : rate limiter en mémoire (mono-instance), CORS ouvert �
 
 ---
 
+## Mise à jour — suppression du templating
+
+Les modèles HTML par type (`src/templates/`, `src/services/template.ts`) et la dépendance `he` ont été supprimés au profit d'un gabarit unique généré en code (`src/services/email-layout.ts`).
+La section 3 reste valable : tous les champs (`subject`, `text`, `value`, `link`, `linkLabel`, nom de l'application) sont échappés par une fonction locale `escapeHtml` avant insertion dans le HTML, et `link` est limité à http/https.
+
+---
+
 ## État Général
 
 | Vérification | Résultat |
