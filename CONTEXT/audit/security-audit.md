@@ -2,8 +2,27 @@
 
 Date : 2026-09-21 (mise à jour post-corrections)  
 Projet : Notisend (Service d'envoi d'emails)  
-Technos : Hono / Node.js / TypeScript / Nodemailer  
+Technos : Hono / Node.js / TypeScript / Nodemailer (remplacé depuis par l'API Brevo, voir mise à jour)  
 Branche : `master` (merge de `security-patch`)
+
+---
+
+## Mise à jour 2026-12-09
+
+> Depuis cet audit, l'envoi passe par l'**API HTTP Brevo** (`fetch` vers `api.brevo.com`) et non plus par SMTP/Nodemailer.
+> Les sections 1 (`nodemailer`), 8 et 11 (`SMTP_SECURE`) ne s'appliquent plus ; la sécurité du transport repose sur HTTPS vers Brevo.
+
+Corrections apportées sur la branche `borisaxel/fix-review-issues` :
+
+| Point | Problème | Correction |
+|-------|----------|------------|
+| Auth (§2.1) | `padEnd` + `timingSafeEqual` levait une exception (500) pour une clé non ASCII et révélait la longueur de la clé | Comparaison en temps constant des empreintes SHA-256 |
+| Rate limit (§2.2) | Appliqué avant l'auth et indexé sur `x-api-key` : contournable en changeant de fausse clé ; `Map` jamais purgée | Appliqué après l'auth, purge périodique des fenêtres expirées |
+| Payload (§5) | Seul `content-length` était vérifié : un corps chunked contournait la limite | `bodyLimit` de Hono (compte les octets lus) |
+| Audit (§9) | 4 premiers et 4 derniers caractères de la clé journalisés | Seul `apiKeyProvided` (booléen) est journalisé |
+| Validation | Corps JSON invalide → 500 ; `link` acceptait `javascript:` | 400 explicite ; `link` limité à http/https |
+
+Points restant ouverts : rate limiter en mémoire (mono-instance), CORS ouvert à toutes les origines, pièces jointes limitées de fait à ~750 Ko (corps max 1 Mo en base64) alors que la limite affichée est 5 Mo.
 
 ---
 

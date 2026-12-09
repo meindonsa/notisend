@@ -11,8 +11,7 @@ const logStream = createWriteStream(join(LOG_DIR, "audit.log"), { flags: "a" });
 
 export const auditLog: MiddlewareHandler = async (c, next) => {
     const startTime = Date.now();
-    const apiKey = c.req.header("x-api-key");
-    const maskedKey = apiKey ? `${apiKey.substring(0, 4)}...${apiKey.substring(apiKey.length - 4)}` : "none";
+    const apiKeyProvided = c.req.header("x-api-key") !== undefined;
 
     await next();
 
@@ -21,7 +20,7 @@ export const auditLog: MiddlewareHandler = async (c, next) => {
         timestamp: new Date().toISOString(),
         method: c.req.method,
         path: c.req.path,
-        apiKey: maskedKey,
+        apiKeyProvided,
         statusCode: c.res.status,
         durationMs: duration,
         ip: c.req.header("x-forwarded-for") ?? "unknown",
