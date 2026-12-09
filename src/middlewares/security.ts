@@ -1,11 +1,22 @@
 import type { MiddlewareHandler } from "hono";
+import { bodyLimit } from "hono/body-limit";
 
 const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 10;
 
+// Purge périodique des fenêtres expirées pour éviter que la Map grossisse indéfiniment.
+setInterval(() => {
+    const now = Date.now();
+    for (const [key, entry] of rateLimitStore) {
+        if (now >= entry.resetAt) rateLimitStore.delete(key);
+    }
+}, WINDOW_MS).unref();
+
+// À placer après apiKeyAuth : la clé utilisée comme identifiant est alors forcément
+// valide, ce qui empêche de contourner la limite en changeant de clé à chaque requête.
 export const rateLimit: MiddlewareHandler = async (c, next) => {
-    const key = c.req.header("x-api-key") ?? c.req.header("x-forwarded-for") ?? "unknown";
+    const key = c.req.header("x-api-key") ?? "unknown";
     const now = Date.now();
 
     const entry = rateLimitStore.get(key);
@@ -31,14 +42,9 @@ export const securityHeaders: MiddlewareHandler = async (c, next) => {
     await next();
 };
 
-export const maxBodySize: MiddlewareHandler = async (c, next) => {
-    const raw = c.req.raw;
-    const length = raw.headers.get("content-length");
-    const MAX_SIZE = 1_000_000;
-
-    if (length && parseInt(length, 10) > MAX_SIZE) {
-        return c.json({ error: "Payload trop volumineux" }, 413);
-    }
-
-    await next();
-};
+// bodyLimit vérifie content-length et compte aussi les octets réellement lus
+// (corps envoyés en chunked sans content-length).
+export const maxBodySize: MiddlewareHandler = bodyLimit({
+    maxSize: 1_000_000,
+    onError: (c) => c.json({ error: "Payload trop volumineux" }, 413),
+});

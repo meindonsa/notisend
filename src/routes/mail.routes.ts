@@ -9,7 +9,7 @@ import { auditLog, safeError } from "../services/audit.js";
 
 export const mailRoutes = new Hono();
 
-mailRoutes.use("*", auditLog, rateLimit, maxBodySize, apiKeyAuth);
+mailRoutes.use("*", auditLog, maxBodySize, apiKeyAuth, rateLimit);
 
 mailRoutes.post("/", async (c) => {
     let body: unknown;
