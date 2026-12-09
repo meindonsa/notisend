@@ -12,7 +12,13 @@ export const mailRoutes = new Hono();
 mailRoutes.use("*", auditLog, rateLimit, maxBodySize, apiKeyAuth);
 
 mailRoutes.post("/", async (c) => {
-    const body = await c.req.json();
+    let body: unknown;
+    try {
+        body = await c.req.json();
+    } catch {
+        return c.json({ error: "Corps de requête JSON invalide" }, 400);
+    }
+
     const parsed = sendMailSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -24,7 +30,7 @@ mailRoutes.post("/", async (c) => {
     if (!SENDERS[data.app.trim().toLowerCase()]) {
         return c.json({ error: "Application inconnue" }, 400);
     }
-    console.log("Recieve sent : " + data.subject || "a")
+    console.log(`Demande d'envoi reçue (app: ${data.app}, template: ${data.templateType})`);
     try {
         const html = await renderTemplate(data.templateType, {
             subject: data.subject,
@@ -34,7 +40,7 @@ mailRoutes.post("/", async (c) => {
         });
 
         const info = await sendMail({ ...data, html });
-        console.log("Message sent")
+        console.log(`Email envoyé (messageId: ${info.messageId})`);
         return c.json({ success: true, messageId: info.messageId });
     } catch (err) {
         console.error("Erreur envoi mail:", safeError(err));

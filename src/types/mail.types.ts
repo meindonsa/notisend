@@ -27,7 +27,7 @@ export const sendMailSchema = z.object({
         .union([attachmentSchema, z.array(attachmentSchema)])
         .optional(),
     text: z.string().optional(),
-    link: z.string().url().optional(),
+    link: z.url({ protocol: /^https?$/ }).optional(),
     value: z.string().optional(),
     templateType: templateTypeEnum.default("simple"),
 });
