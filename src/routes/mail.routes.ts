@@ -2,7 +2,6 @@ import { Hono } from "hono";
 import { sendMailSchema } from "../types/mail.types.js";
 import { sendMail } from "../services/mailer.js";
 import { SENDERS } from "../config/env.js";
-import { renderTemplate } from "../services/template.js";
 import { apiKeyAuth } from "../middlewares/auth.js";
 import { rateLimit, maxBodySize } from "../middlewares/security.js";
 import { auditLog, safeError } from "../services/audit.js";
@@ -30,16 +29,9 @@ mailRoutes.post("/", async (c) => {
     if (!SENDERS[data.app.trim().toLowerCase()]) {
         return c.json({ error: "Application inconnue" }, 400);
     }
-    console.log(`Demande d'envoi reçue (app: ${data.app}, template: ${data.templateType})`);
+    console.log(`Demande d'envoi reçue (app: ${data.app})`);
     try {
-        const html = await renderTemplate(data.templateType, {
-            subject: data.subject,
-            text: data.text,
-            link: data.link,
-            value: data.value,
-        });
-
-        const info = await sendMail({ ...data, html });
+        const info = await sendMail(data);
         console.log(`Email envoyé (messageId: ${info.messageId})`);
         return c.json({ success: true, messageId: info.messageId });
     } catch (err) {

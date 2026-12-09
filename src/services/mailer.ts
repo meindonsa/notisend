@@ -59,7 +59,7 @@ function toEmailList(value: string | string[] | undefined): { email: string }[] 
     return arr.map((e) => ({ email: sanitizeEmail(e) }));
 }
 
-export async function sendMail(input: SendMailInput & { html: string }) {
+export async function sendMail(input: SendMailInput) {
     const recipients = [input.to, ...(input.cc ?? []), ...(input.bcc ?? [])];
     for (const r of recipients.flat()) {
         validateRecipient(r);
