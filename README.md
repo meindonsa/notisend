@@ -40,10 +40,8 @@ open http://localhost:3000
 | `app` | yes | Application name, must match an entry of `MAIL_FROM` (selects the sender) |
 | `to` | yes | Email or list of emails |
 | `subject` | yes | Email subject |
-| `templateType` | no | `simple` (default), `welcome`, `otp`, `reset-password`, `forgot-password` |
-| `text` | no | Body text |
-| `link` | no | http(s) URL used by `welcome`, `reset-password`, `forgot-password` |
-| `value` | no | Value highlighted by `otp` (e.g. the code) |
+| `html` | one of `html`/`text` | HTML body, sent as-is (build it on the calling app's side) |
+| `text` | one of `html`/`text` | Plain-text body |
 | `cc`, `bcc` | no | Email or list of emails |
 | `attachment` | no | `{ filename, content (base64), contentType? }` or a list of them |
 
@@ -56,6 +54,7 @@ curl -X POST http://localhost:3000/api/mail \
     "app": "facturly",
     "to": "<YOUR_EMAIL>",
     "subject": "Test",
+    "html": "<p>it works !</p>",
     "text": "it works !"
   }'
 ```

@@ -1,6 +1,6 @@
 ## Context
 Notisend is a TypeScript HTTP server for sending notifications, currently focused on email delivery through the Brevo HTTP API.
-Stack: TypeScript, Node.js, Hono, `@hono/node-server`, Zod, dotenv, `he` (HTML escaping).
+Stack: TypeScript, Node.js, Hono, `@hono/node-server`, Zod, dotenv.
 The application is an ESM project (`"type": "module"`) and uses strict TypeScript settings.
 
 ## Commands
@@ -16,7 +16,6 @@ The application is an ESM project (`"type": "module"`) and uses strict TypeScrip
 - `src/middlewares/`: shared HTTP middleware such as security headers.
 - `src/routes/`: Hono route definitions and request handling.
 - `src/services/`: business logic and integrations, including Brevo mail delivery and audit/error handling.
-- `src/templates/`: notification/email templates.
 - `src/types/`: shared TypeScript types.
 - `CONTEXT/`: project context and reference material; read relevant files before making changes that affect the API or notification behavior.
 

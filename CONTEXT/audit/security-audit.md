@@ -26,6 +26,13 @@ Points restant ouverts : rate limiter en mémoire (mono-instance), CORS ouvert �
 
 ---
 
+## Mise à jour — suppression du templating
+
+Les modèles HTML (`src/templates/`, `src/services/template.ts`) et la dépendance `he` ont été supprimés. Les applications appelantes fournissent directement le contenu via `html` et/ou `text`, transmis tel quel à Brevo.
+La section 3 (échappement XSS) ne s'applique plus : l'échappement des données insérées dans le HTML est désormais de la responsabilité de chaque application appelante, authentifiée par la clé API.
+
+---
+
 ## État Général
 
 | Vérification | Résultat |
