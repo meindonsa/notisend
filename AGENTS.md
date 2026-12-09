@@ -1,6 +1,6 @@
 ## Context
-Notisend is a TypeScript HTTP server for sending notifications, currently focused on email delivery through SMTP.
-Stack: TypeScript, Node.js, Hono, `@hono/node-server`, Nodemailer, Zod, dotenv.
+Notisend is a TypeScript HTTP server for sending notifications, currently focused on email delivery through the Brevo HTTP API.
+Stack: TypeScript, Node.js, Hono, `@hono/node-server`, Zod, dotenv, `he` (HTML escaping).
 The application is an ESM project (`"type": "module"`) and uses strict TypeScript settings.
 
 ## Commands
@@ -15,7 +15,7 @@ The application is an ESM project (`"type": "module"`) and uses strict TypeScrip
 - `src/config/`: environment configuration and validation.
 - `src/middlewares/`: shared HTTP middleware such as security headers.
 - `src/routes/`: Hono route definitions and request handling.
-- `src/services/`: business logic and integrations, including SMTP mail delivery and audit/error handling.
+- `src/services/`: business logic and integrations, including Brevo mail delivery and audit/error handling.
 - `src/templates/`: notification/email templates.
 - `src/types/`: shared TypeScript types.
 - `CONTEXT/`: project context and reference material; read relevant files before making changes that affect the API or notification behavior.
@@ -32,7 +32,7 @@ The application is an ESM project (`"type": "module"`) and uses strict TypeScrip
 ## Workflow
 - Use Conventional Commits (`feat`, `fix`, `docs`, `chore`, etc.).
 - Keep each commit limited to one coherent unit of work.
-- Never commit `.env`, SMTP credentials, API keys, or other secrets.
+- Never commit `.env`, Brevo credentials, API keys, or other secrets.
 - Run `npm run build` before committing changes.
 - Do not edit generated output in `dist/`; regenerate it with the build command.
 
@@ -40,5 +40,5 @@ The application is an ESM project (`"type": "module"`) and uses strict TypeScrip
 - Never push code in master
 - Alway create branche before push code
 - Never read, edit, or delete `.env`; `.env.example` may be read and updated.
-- Do not change public API routes, authentication behavior, SMTP configuration, or security middleware without checking all affected callers and documenting the impact.
+- Do not change public API routes, authentication behavior, mail provider configuration, or security middleware without checking all affected callers and documenting the impact.
 - Ask permission before installing a new dependency, changing the directory structure, or introducing a new notification provider.

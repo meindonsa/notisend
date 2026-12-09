@@ -1,10 +1,10 @@
-POST{{host}}/api/mail
+POST {{host}}/api/mail
 x-api-key: {{api_key}}
 Content-Type: application/json
 
 {
   "app": "facturly",
-  "to": "ebanethboris@icloud.com",
+  "to": "{{test_email}}",
   "subject": "Votre code de connexion",
   "templateType": "otp",
   "text": "Voici votre code à usage unique :",
