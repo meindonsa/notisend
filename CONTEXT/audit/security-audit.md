@@ -28,8 +28,8 @@ Points restant ouverts : rate limiter en mémoire (mono-instance), CORS ouvert �
 
 ## Mise à jour — suppression du templating
 
-Les modèles HTML (`src/templates/`, `src/services/template.ts`) et la dépendance `he` ont été supprimés. Les applications appelantes fournissent directement le contenu via `html` et/ou `text`, transmis tel quel à Brevo.
-La section 3 (échappement XSS) ne s'applique plus : l'échappement des données insérées dans le HTML est désormais de la responsabilité de chaque application appelante, authentifiée par la clé API.
+Les modèles HTML par type (`src/templates/`, `src/services/template.ts`) et la dépendance `he` ont été supprimés au profit d'un gabarit unique généré en code (`src/services/email-layout.ts`).
+La section 3 reste valable : tous les champs (`subject`, `text`, `value`, `link`, `linkLabel`, nom de l'application) sont échappés par une fonction locale `escapeHtml` avant insertion dans le HTML, et `link` est limité à http/https.
 
 ---
 
