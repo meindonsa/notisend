@@ -53,15 +53,21 @@ export function validateAttachments(attachments: SendMailInput["attachment"]) {
     }
 }
 
+function toArray(value: string | string[] | undefined): string[] {
+    if (!value) return [];
+    return Array.isArray(value) ? value : [value];
+}
+
 function toEmailList(value: string | string[] | undefined): { email: string }[] | undefined {
-    if (!value) return undefined;
-    const arr = Array.isArray(value) ? value : [value];
-    return arr.map((e) => ({ email: sanitizeEmail(e) }));
+    const arr = toArray(value);
+    return arr.length > 0 ? arr.map((e) => ({ email: sanitizeEmail(e) })) : undefined;
 }
 
 export async function sendMail(input: SendMailInput) {
-    const recipients = [input.to, ...(input.cc ?? []), ...(input.bcc ?? [])];
-    for (const r of recipients.flat()) {
+    // toArray évite d'étaler une chaîne caractère par caractère quand cc/bcc
+    // sont fournis sous forme d'adresse unique.
+    const recipients = [...toArray(input.to), ...toArray(input.cc), ...toArray(input.bcc)];
+    for (const r of recipients) {
         validateRecipient(r);
     }
     if (input.from) {
